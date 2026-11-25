@@ -1,36 +1,21 @@
-version: '3.8'
-
 services:
-  # Back
   api:
     build: .
-    container_name: bolota-api
-    ports:
-      - "3000:3000"
-    volumes:
-      - ./data:/app/data 
-      - ./dados_produtos.csv:/app/dados_produtos.csv
-      - /app/node_modules
-    env_file:
-      - .env
-    networks:
-      - bolota-network
-
-  # Front
-  web:
-    build: 
-      context: ./bolota-web
-      dockerfile: Dockerfile
-    container_name: bolota-web
-    ports:
-      - "5173:5173"
+    env_file: .env
     environment:
-      - VITE_API_URL=http://localhost:3000
+      HOST: 0.0.0.0
+      PORT: "3000"
+      TRUST_PROXY_HOPS: "1"
+      DATABASE_PATH: /app/data/medication.db
+    volumes:
+      - bolota-data:/app/data
+
+  web:
+    build: ./bolota-web
+    ports:
+      - "5173:8080"
     depends_on:
       - api
-    networks:
-      - bolota-network
 
-networks:
-  bolota-network:
-    driver: bridge
+volumes:
+  bolota-data:

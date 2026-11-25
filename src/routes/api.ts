@@ -1,8 +1,1 @@
-import { Router } from 'express';
-import { handleChatWebhook } from '../controllers/chatController.ts';
-
-const router = Router();
-
-router.post('/webhook', handleChatWebhook);
-
-export default router;
+export { createChatRouter, type ChatRouterOptions } from '../controllers/chatController.ts';

@@ -1,6 +1,9 @@
-node_modules
-dist
+**/node_modules
+**/dist
 .git
-.env
-medication.db
-bolota-web/node_modules
+.env*
+**/*.db
+**/*.db-*
+**/*.sqlite
+**/*.sqlite-*
+bolota-web
