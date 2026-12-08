@@ -9,6 +9,7 @@ build/
 *.db
 *.db-journal
 *.db-wal
+*.db-shm
 *.sqlite
 *.log
 npm-debug.log*
