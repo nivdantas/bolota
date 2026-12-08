@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Typecheck and build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+
+      # tsc, Vite and the better-sqlite3 install script run on Node.
+      # Vite 7 needs Node 20.19+ or 22.12+.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install API dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Typecheck API
+        # tsconfig.json has no "include", so plain tsc also picks up bolota-web/.
+        # Check src/ only. The code imports .ts paths, which tsx allows at runtime.
+        run: |
+          echo '{ "extends": "./tsconfig.json", "include": ["src"] }' > tsconfig.ci.json
+          bunx tsc -p tsconfig.ci.json --noEmit --allowImportingTsExtensions
+
+      - name: Install web dependencies
+        working-directory: bolota-web
+        run: bun install --frozen-lockfile
+
+      - name: Build web app
+        working-directory: bolota-web
+        run: bun run build
